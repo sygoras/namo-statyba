@@ -1,0 +1,195 @@
+<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ORIEN · Montavimo gidas</title><style>
+:root{--ink:#253932;--green:#256455;--line:#dce1dc;--muted:#60706a;--bg:#f4f3ef}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,sans-serif}header{background:white;border-bottom:1px solid var(--line);padding:14px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}h1{font-size:22px;margin:0}h2{font-size:15px;margin:0 0 10px}p{margin:7px 0}.muted{color:var(--muted);font-size:12px}button,input,select{font:inherit}button,.link{background:white;border:1px solid #cbd6cf;border-radius:7px;padding:8px 11px;color:var(--ink);cursor:pointer;text-decoration:none;font-weight:600}button:hover,.link:hover{background:#edf4ef}button.primary{background:var(--green);color:white;border-color:var(--green)}button:disabled{opacity:.45;cursor:default}main{max-width:1700px;margin:auto;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:12px;align-items:start}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:13px;overflow:hidden}.plan{position:sticky;top:10px;padding:0;min-width:0}.toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:9px 12px;border-bottom:1px solid var(--line)}.toolbar strong{margin-right:auto}.toolbar button{padding:5px 9px}.scroll{height:calc(100vh - 180px);min-height:400px;overflow:auto;background:#faf9f5}.scroll canvas{display:block;cursor:crosshair}.legend{display:flex;gap:11px;flex-wrap:wrap;padding:8px 12px;font-size:12px;border-top:1px solid var(--line)}.legend span{display:inline-flex;align-items:center;gap:5px}.sw{width:12px;height:12px;display:inline-block;border:1px solid #aaa;border-radius:2px}aside{display:grid;gap:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:7px 0}.row button{flex:1}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.metric{border:1px solid var(--line);border-radius:7px;padding:8px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{font-size:19px}.note{background:#edf4ef;border-radius:6px;padding:8px 10px;font-size:12px}.warn{background:#fff1df;color:#874c1d}.table{width:100%;border-collapse:collapse;font-size:12px}.table th,.table td{text-align:left;padding:5px 3px;border-bottom:1px solid #e8ece8;vertical-align:top}.table th{color:var(--muted);font-weight:600}.number{width:75px;border:1px solid var(--line);border-radius:5px;padding:6px;text-align:right}#cutCanvas{width:100%;height:auto;display:block;background:#faf9f5;border:1px solid var(--line);border-radius:6px}.stepList{max-height:210px;overflow:auto}.stepList button{width:100%;display:flex;justify-content:space-between;font-size:12px;padding:6px 9px;margin:3px 0}.stepList button.active{background:#dcece6;border-color:var(--green)}#empty{max-width:720px;margin:40px auto}.headerActions{display:flex;gap:7px;flex-wrap:wrap}[hidden]{display:none!important}@media(max-width:850px){main{grid-template-columns:1fr;padding:6px}.plan{position:relative;top:0}.scroll{height:64vh;min-height:300px}header{padding:10px}aside{grid-template-columns:1fr}}@media print{header .headerActions,.toolbar,.interactive,.stepList{display:none!important}body{background:white}main{display:block;padding:0}.plan{position:relative;top:0;border:0}.scroll{height:auto;min-height:0;overflow:visible}.scroll canvas{width:100%!important;height:auto!important;max-height:175mm;object-fit:contain}aside{display:block}.panel{break-inside:avoid;margin:6px 0}.legend{font-size:10px}.table{font-size:10px}#cutCanvas{max-width:100mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+</style></head><body><header><div><h1>ORIEN · Montavimo gidas</h1><p class="muted" id="projectTitle">Importuok optimizatoriaus projektą</p></div><div class="headerActions"><a class="link" href="../grindys/ORIEN_grindu_optimizatorius.html" id="back">← Optimizatorius</a><button id="load">Įkelti JSON</button><input id="file" type="file" accept=".json,application/json" hidden><button id="csv" disabled>Žymėjimų CSV</button><button id="print" disabled>Spausdinti</button></div></header>
+<section class="panel" id="empty"><h2>Montavimo plano importas</h2><p>Atidaryk optimizatorių ir paspausk „Montavimo gidas“, arba įkelk anksčiau išsaugotą ORIEN projekto JSON.</p><p id="error" class="muted"></p><button class="primary" id="loadEmpty">Įkelti projektą</button></section>
+<main id="app" hidden><section class="panel plan"><div class="toolbar"><strong>Montavimo planas</strong><button id="zoomOut">−</button><button id="fit">Sutalpinti</button><button id="zoomIn">+</button><button id="focus">Rodyti pasirinktą</button><label><input id="allLabels" type="checkbox"> Visi numeriai</label><label><input id="lines" type="checkbox" checked> Atskaitos linijos</label></div><div id="scroll" class="scroll"><canvas id="plan"></canvas></div><div class="legend"><span><i class="sw" style="background:#e2c39d"></i> Visa</span><span><i class="sw" style="background:#ebae75"></i> Pjauta</span><span><i class="sw" style="background:#c64f3b"></i> Smulki</span><span><i class="sw" style="background:#91bfae"></i> Pažymėta paklota</span><span><i class="sw" style="background:#256455"></i> Pasirinkta</span><span><i class="sw" style="background:#b8d7e3"></i> Tarpas</span><span>Brūkšninė mėlyna – X/Y; violetinė – eglutės ašis; žalia – lentelės kraštas</span></div></section>
+<aside><section class="panel"><h2>Klojimo eiga</h2><div class="metrics"><div class="metric"><small>Detalių</small><b id="total"></b></div><div class="metric"><small>Zonų</small><b id="zoneCount"></b></div><div class="metric"><small>Paklota</small><b id="doneCount"></b></div></div><p class="muted" id="stats"></p><div class="row interactive"><button id="prev">←</button><label>Žingsnis <input class="number" id="step" type="number" min="1" value="1"></label><button id="next">→</button></div><div class="row interactive"><button class="primary" id="done">Pažymėti paklota ✓</button><button id="nextZone">Kita zona</button></div><div class="row interactive"><button id="useStart">Pradėti nuo pasirinktos lentelės</button><button id="autoStart">Automatinė pradžia</button></div><p class="note" id="stepInfo"></p><div id="steps" class="stepList"></div></section>
+<section class="panel"><h2>Atskaitos taškai ir linijos</h2><p id="anchorTitle" class="note"></p><p class="muted">X – nuo namo kairiojo vidinio kontūro, Y – nuo viršutinio. Fizinis kraštas gali būti siena arba plytelių zonos riba. Atskaitos taškai ant pasirinktos zonos startinės lentelės; visi matmenys mm.</p><table class="table"><thead><tr><th>Taškas</th><th>X</th><th>Y</th></tr></thead><tbody id="pointRows"></tbody></table><h2 style="margin-top:12px">Pririšimas prie fizinių kraštų</h2><div id="wallRefs"></div><p class="note" id="axisInfo"></p><p class="muted">Matavimo kryptys plane, ne įstrižai. Prieš klijuojant sutikrink 2 nepriklausomus matmenis ir sausai sudėk pradines lenteles.</p></section>
+<section class="panel"><h2>Pasirinktos detalės pjūvis</h2><p id="cutTitle"></p><canvas id="cutCanvas" width="720" height="300"></canvas><p class="muted">U – išilgai lentelės ilgio, V – skersai. Matuojama nuo pažymėto originalios lentelės kampo O.</p><div id="cutCoords"></div><p class="muted" id="pairInfo"></p></section>
+<section class="panel"><h2>Montavimo prielaidos</h2><p class="muted">Eiliškumas sudaromas pagal realų bendrą detalės kraštą, atskiroms nesujungtoms zonoms – atskira pradžia. Tai geometrinis planas, ne gamintojo montavimo instrukcija. Klijavimo zonas, darbo kryptį ir galimybę išeiti iš patalpos parink pagal faktines sąlygas. A/B reiškia geometrinę orientaciją, ne gamyklinę lentelės rūšį. Atraižos – optimizatoriaus porų pasiūlymai, jų tinkamumą patikrink.</p></section></aside></main>
+<script>
+let W=.15,L=.75,A=W*L,H=W/Math.SQRT2,STOCK=1024,perPack=32,packCount=32;
+let wallMM=150,gapMM=3,area=0,areaRaw=0,R=[],rawR=[],wallDefs=[],wallRects=[],tileRects=[],shell=[];
+const GX=[[0,''],[3.14,'X: sandėliuko kairė'],[4.06,'X: kairių kambarių pertvaros ašis'],[4.36,'X: sandėliuko dešinės pertvaros ašis'],[5.45,'X: dešinioji koridoriaus pertvaros ašis'],[8.04,'X: įėjimo šoninė siena'],[8.25,'X: drabužinės dešinė ašis'],[9.5,'X: dešinė išorinė siena']];
+const GY=[[0,''],[1.85,'Y: spintos apačios ašis'],[3.25,'Y: vaikų kambario apačios ašis'],[3.50,'Y: miegamojo apačios ašis'],[5.70,'Y: vonios apačios ašis'],[6.37,'Y: svečių kambario apačios ašis'],[8.91,'Y: boilerinės / drabužinės ašis'],[9.66,'Y: drabužinės / virtuvės ašis'],[11.13,'Y: įėjimo išorinė siena'],[12.47,'Y: svetainės išorinė siena'],[15.13,'Y: namo apačia']];
+let gx=GX.map(a=>a[0]),gy=GY.map(a=>a[0]);
+function mapCoord(v,base,arr){let i=base.findIndex(a=>a[0]>=v);if(i<=0){if(i===0)return arr[0];return arr[arr.length-1]+v-base[base.length-1][0]}let x0=base[i-1][0],x1=base[i][0];return arr[i-1]+(v-x0)/(x1-x0)*(arr[i]-arr[i-1])}
+const X=v=>mapCoord(v,GX,gx),Y=v=>mapCoord(v,GY,gy);
+const inside=(r,x,y)=>x>r[0]&&x<r[2]&&y>r[1]&&y<r[3];
+function subtractRectangles(domain,blocked){
+ const all=[...domain,...blocked],uniq=v=>[...new Set(v.map(a=>+a.toFixed(7)))].sort((a,b)=>a-b);
+ let xs=uniq(all.flatMap(a=>[a[0],a[2]])),ys=uniq(all.flatMap(a=>[a[1],a[3]])),rects=[],active=new Map();
+ for(let j=0;j<ys.length-1;j++){
+  let y=(ys[j]+ys[j+1])/2,row=[],start=null;
+  for(let i=0;i<xs.length-1;i++){let x=(xs[i]+xs[i+1])/2,ok=domain.some(a=>inside(a,x,y))&&!blocked.some(a=>inside(a,x,y));if(ok&&start===null)start=xs[i];if(start!==null&&(!ok||i===xs.length-2)){let end=ok?xs[i+1]:xs[i];row.push([start,end]);start=null}}
+  let next=new Map();for(let [x0,x1] of row){let k=x0+','+x1;if(active.has(k)){let a=active.get(k);a[4]=ys[j+1];next.set(k,a)}else{let a=['Grindų zona',x0,ys[j],x1,ys[j+1]];rects.push(a);next.set(k,a)}}active=next;
+ }return rects;
+}
+const rectArea=rs=>rs.reduce((a,r)=>a+(r[3]-r[1])*(r[4]-r[2]),0);
+function setWall(mm,gap=gapMM){
+ wallMM=mm;gapMM=gap;let h=mm/2000,g=gap/1000;
+ shell=[[0,0,X(9.5),Y(11.13)],[0,Y(11.13),X(8.04),Y(12.47)],[X(3.14),Y(12.47),X(8.04),Y(15.13)]];
+ let walls=[];
+ function V(x,y0,y1,gaps=[]){let start=y0;for(let [a,b] of gaps){a=Math.max(y0,a);b=Math.min(y1,b);if(a>start)walls.push([x-h,start,x+h,a]);start=Math.max(start,b)}if(start<y1)walls.push([x-h,start,x+h,y1])}
+ function Z(y,x0,x1,gaps=[]){let start=x0;for(let [a,b] of gaps){a=Math.max(x0,a);b=Math.min(x1,b);if(a>start)walls.push([start,y-h,a,y+h]);start=Math.max(start,b)}if(start<x1)walls.push([start,y-h,x1,y+h])}
+ V(X(4.06),0,Y(6.37)+h,[[Y(2.10),Y(2.90)],[Y(5.05),Y(5.85)]]);
+ V(X(5.45),0,Y(9.66)+h,[[Y(2.30),Y(3.10)]]);
+ Z(Y(3.25),0,X(4.06)+h);Z(Y(6.37),0,X(4.06)+h);
+ Z(Y(1.85),X(4.06)+h,X(5.45)-h); // Closed wall below upper closet; no doorway in plan.
+ Z(Y(3.50),X(5.45)-h,X(9.5));Z(Y(5.70),X(5.45)-h,X(9.5));
+ Z(Y(8.91),X(5.45)-h,X(8.25)+h);V(X(8.25),Y(8.91)-h,Y(9.66)+h);
+ Z(Y(9.66),X(5.45)-h,X(9.5),[[X(5.95),X(7.75)]]);
+ Z(Y(12.47)+.05,X(3.14),X(4.36)+h);
+ V(X(4.36),Y(12.47)+.05-h,Y(15.13),[[Y(13.28),Y(14.08)]]);
+ wallRects=walls;
+ tileRects=[[X(5.45)+h,Y(3.50)+h,X(9.5),Y(5.70)-h],[X(5.45)+h,Y(5.70)+h,X(9.5),Y(8.91)-h],[X(8.25)+h,Y(8.91)-h,X(9.5),Y(9.66)-h]];
+ rawR=subtractRectangles(shell,[...wallRects,...tileRects]);areaRaw=rectArea(rawR);
+ // True floor boundary offset: erode the connected exterior envelope, expand physical wall and tile obstacles.
+ // Internal artificial rectangle divisions are NOT offset; open doorways remain connected.
+ const domain=[[g,g,X(9.5)-g,Y(11.13)-g],[g,Y(11.13)-g,X(8.04)-g,Y(12.47)-g],[X(3.14)+g,Y(12.47)-g,X(8.04)-g,Y(15.13)-g]];
+ const obstacles=[...walls,...tileRects].map(([x0,y0,x1,y1])=>[x0-g,y0-g,x1+g,y1+g]);
+ R=subtractRectangles(domain,obstacles);area=rectArea(R);
+ wallDefs=[['Koridoriaus dešinė',0,X(5.45)-h-g,Y(1.85)+h+g,Y(6.37)+h],['Miegamojo kairė',0,X(5.45)+h+g,g,Y(3.50)-h-g],['Įėjimo išorinė siena',0,X(9.5)-g,Y(9.66)+h+g,Y(11.13)-g],['Lauko durų šoninė siena',0,X(8.04)-g,Y(11.13)-g,Y(15.13)-g]];
+}
+setWall(wallMM);
+const phase0={v:[.994368911,1.16407454],vr:[.994368911,1.16407454],h:[.31819805,-.18561553],hr:[.31819805,-.18561553]};
+const isVert=d=>d==='v'||d==='vr', isReverse=d=>d==='vr'||d==='hr';
+const names={v:'↑ Išilginė',vr:'↓ Išilginė',h:'→ Skersinė',hr:'← Skersinė'};
+const mod=(a,b)=>((a%b)+b)%b;
+const areaPoly=p=>{let s=0;for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length];s+=a[0]*b[1]-a[1]*b[0]}return Math.abs(s)/2};
+function clip(p,ax,val,sign){const out=[];for(let i=0;i<p.length;i++){let a=p[i],b=p[(i+1)%p.length],d=(a[ax]-val)*sign,e=(b[ax]-val)*sign;if(d>=-1e-10)out.push(a);if((d>0&&e<0)||(d<0&&e>0)){let t=d/(d-e);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}return out}
+const cache={};
+function setup(dir){if(cache[dir])return cache[dir];let k=isReverse(dir)?-1:1,s=(isVert(dir)?1:-1)*k*Math.SQRT1_2,c=k*Math.SQRT1_2,u=[c,s],v=[-s,c],tiles=[];let ratio=Math.round(L/W),lim=Math.ceil((Math.hypot(X(9.5),Y(15.13))+4+L)/W);for(let i=-lim;i<=lim;i++){for(let j=-lim;j<=lim;j++){let m=mod(i-j,ratio*2);if(m!==0&&m!==ratio*2-1)continue;let o=m===0?0:1,xx=(i+(o===0?ratio/2:.5))*W,yy=(j+(o===0?.5:ratio/2))*W,x=xx*c-yy*s,y=xx*s+yy*c;if(x< -3-L||x>X(9.5)+3+L||y< -3-L||y>Y(15.13)+3+L)continue;tiles.push({id:tiles.length+1,x,y,o,hu:o===0?L/2:W/2,hv:o===0?W/2:L/2})}}return cache[dir]={u,v,tiles}}
+function calc(dir,dx,dy,full=true,domain=R){
+ const {u,v,tiles}=setup(dir),px=phase0[dir][0]+dx/1000,py=phase0[dir][1]+dy/1000,pieces=[];let n=0,allArea=0;
+ for(const t of tiles){let x=t.x+px,y=t.y+py,rs=[],ext=(L+W)*Math.SQRT1_2/2;for(const r of domain){let [_,x0,y0,x1,y1]=r;if(x+ext<=x0+1e-8||x-ext>=x1-1e-8||y+ext<=y0+1e-8||y-ext>=y1-1e-8)continue;let cx=(x0+x1)/2,cy=(y0+y1)/2,rx=(x1-x0)/2,ry=(y1-y0)/2,xx=x-cx,yy=y-cy,lim=(rx+ry)*Math.SQRT1_2;if(Math.abs(xx*u[0]+yy*u[1])>=t.hu+lim-1e-8||Math.abs(xx*v[0]+yy*v[1])>=t.hv+lim-1e-8)continue;rs.push(r);if(!full)break}if(!rs.length)continue;if(!full){n++;continue}
+ let p0=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[x+a*t.hu*u[0]+b*t.hv*v[0],y+a*t.hu*u[1]+b*t.hv*v[1]]),polys=[],ar=0,lo=Infinity,hi=-Infinity;
+ for(const r of rs){let p=clip(clip(clip(clip(p0,0,r[1],1),1,r[2],1),0,r[3],-1),1,r[4],-1),a=areaPoly(p);if(a<1e-8)continue;ar+=a;polys.push(p);let d=t.o===0?u:v;for(const xy of p){let q=(xy[0]-x)*d[0]+(xy[1]-y)*d[1];lo=Math.min(lo,q);hi=Math.max(hi,q)}}
+ if(ar<1e-8)continue;n++;allArea+=ar;pieces.push({id:t.id,x,y,o:t.o,polys,ar,lo,hi,pair:null});
+ }
+ if(!full)return n;
+ let pairs=0;for(let o=0;o<2;o++){let list=pieces.filter(p=>p.o===o&&p.ar<A-1e-7),left=list.filter(p=>p.lo+p.hi<0).sort((a,b)=>b.hi-a.hi),right=list.filter(p=>p.lo+p.hi>=0).sort((a,b)=>a.lo-b.lo);for(const p of left){let j=right.findIndex(q=>p.hi+.002<=q.lo);if(j>=0){let q=right.splice(j,1)[0];p.pair=q.id;q.pair=p.id;pairs++}}}
+ let tiny=pieces.filter(p=>p.ar<A*.1).length;
+ return {dir,dx,dy,n,net:n-pairs,pairs,pieces,tiny,allArea};
+}
+function gapComparison(result){
+ const before=gapMM===0?result:calc(result.dir,result.dx,result.dy,true,rawR);
+ const prior=new Map(before.pieces.map(p=>[p.id,p])),current=new Set(result.pieces.map(p=>p.id));
+ const removed=before.pieces.filter(p=>!current.has(p.id));
+ const newTiny=result.pieces.filter(p=>p.ar<A*.1&&prior.get(p.id)?.ar>=A*.1).length;
+ return {before,removed:removed.length,newTiny,areaRemoved:Math.max(0,areaRaw-area)};
+}
+function wallStats(result){return wallDefs.map(([name,ax,val,lo,hi])=>{let cuts=[];for(const t of result.pieces){if(t.ar>A-1e-7)continue;let touch=t.polys.some(p=>{let e=p.filter(q=>Math.abs(q[ax]-val)<1e-7).map(q=>q[1-ax]);return e.length>=2&&Math.min(Math.max(...e),hi)-Math.max(Math.min(...e),lo)>1e-6});if(touch)cuts.push(t.ar/A)}return {name,small:cuts.filter(x=>x<.1).length,min:cuts.length?Math.min(...cuts):1}})}
+function axisDelta(dx,d='v'){let ratio=Math.round(L/W),center=(X(4.06)+X(5.45))/2,x=phase0[d][0]+dx/1000+(isReverse(d)?-1:1)*(ratio-.5)*H;return (center-(x+Math.round((center-x)/(ratio*H))*ratio*H))*1000}
+function normRange(v,span){return mod(v+span/2,span)-span/2}
+
+
+function validGeometry(xx,yy,mm){const valid=(a,len)=>Array.isArray(a)&&a.length===len&&a[0]===0&&a.every((v,i)=>Number.isFinite(v)&&(i===0||v>a[i-1]+.05))&&a.at(-1)<=30;return valid(xx,GX.length)&&valid(yy,GY.length)&&xx[4]-xx[2]>=mm/1000+.25&&xx[3]-xx[1]>=mm/1000+.1&&xx[6]-xx[4]>=mm/1000+.1&&yy[7]-yy[6]>=mm/1000+.1}
+function validateProject(doc){const p=doc?.project;if(doc?.format!=='orien-grindu-projektas'||doc.version!==1||!p||!Object.hasOwn(names,p.dir))throw Error('Netinkamas grindų projekto formatas.');
+ const number=(v,min,max)=>typeof v==='number'&&Number.isFinite(v)&&v>=min&&v<=max,integer=(v,min,max)=>number(v,min,max)&&Number.isInteger(v),l=p.boardLengthMM,w=p.boardWidthMM;
+ if(!number(l,200,2000)||!number(w,50,500)||l<2*w||l/w>20||Math.abs(l/w-Math.round(l/w))>=1e-8||!integer(p.packCount,1,1000)||!integer(p.perPack,1,1000)||!integer(p.wallMM,75,250)||!integer(p.gapMM,0,25))throw Error('Netinkami lentelių, atsargų arba sienų parametrai.');
+ let xx=Array.isArray(p.gx)?p.gx.map(v=>typeof v==='number'?v/1000:NaN):null,yy=Array.isArray(p.gy)?p.gy.map(v=>typeof v==='number'?v/1000:NaN):null;if(!validGeometry(xx,yy,p.wallMM))throw Error('Netinkamos plano koordinatės.');
+ const a=Math.round(l*Math.SQRT1_2),b=Math.round(w*Math.SQRT1_2),[mx,my]=isVert(p.dir)?[a,b]:[b,a];if(!integer(p.dx,-mx,mx)||!integer(p.dy,-my,my))throw Error('Netinkami rašto poslinkiai.');
+ return {...p,xx,yy}
+}
+
+const EPS=1e-6;
+function edgeGroups(polys){
+ const buckets=new Map();
+ polys.forEach((item,idx)=>{const p=item.poly;for(let i=0;i<p.length;i++){
+  const a=p[i],b=p[(i+1)%p.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<EPS)continue;
+  let ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len;if(ux<-EPS||Math.abs(ux)<EPS&&uy<0){ux=-ux;uy=-uy}
+  const key=[Math.round(ux*1e6),Math.round(uy*1e6),Math.round((-uy*a[0]+ux*a[1])*1e6)].join(':');
+  const t=a[0]*ux+a[1]*uy,z=b[0]*ux+b[1]*uy;let q=buckets.get(key);if(!q)buckets.set(key,q=[]);q.push({idx,lo:Math.min(t,z),hi:Math.max(t,z)});
+ }});
+ return buckets;
+}
+function forContacts(buckets,fn){for(const edges of buckets.values()){edges.sort((a,b)=>a.lo-b.lo);for(let i=0;i<edges.length;i++)for(let j=i+1;j<edges.length&&edges[j].lo<edges[i].hi-EPS;j++){let a=edges[i],b=edges[j];if(a.idx!==b.idx&&Math.min(a.hi,b.hi)-Math.max(a.lo,b.lo)>EPS)fn(a.idx,b.idx)}}}
+function buildParts(result){
+ const flat=result.pieces.flatMap(t=>t.polys.map(poly=>({t,poly}))),parent=flat.map((_,i)=>i),root=i=>{while(parent[i]!==i){parent[i]=parent[parent[i]];i=parent[i]}return i};
+ const edges=edgeGroups(flat);forContacts(edges,(i,j)=>{if(flat[i].t.id===flat[j].t.id)parent[root(i)]=root(j)});
+ const groups=new Map(),indexMap=[];flat.forEach((f,i)=>{const k=root(i);if(!groups.has(k))groups.set(k,{tile:f.t,polys:[],area:0,adj:new Set()});const p=groups.get(k);p.polys.push(f.poly);p.area+=areaPoly(f.poly);indexMap[i]=p});
+ const parts=[...groups.values()],counts=new Map();for(const p of parts)counts.set(p.tile.id,(counts.get(p.tile.id)||0)+1);const seq=new Map();
+ parts.forEach((p,i)=>{p.i=i;let n=(seq.get(p.tile.id)||0)+1;seq.set(p.tile.id,n);p.label='L'+p.tile.id+(counts.get(p.tile.id)>1?'-'+n:'');p.full=p.area>=A-1e-7;p.outline=cutOutline(p.polys);let vs=p.polys.flat();p.center=[vs.reduce((s,v)=>s+v[0],0)/vs.length,vs.reduce((s,v)=>s+v[1],0)/vs.length]});
+ forContacts(edges,(i,j)=>{let a=indexMap[i],b=indexMap[j];if(a!==b){a.adj.add(b.i);b.adj.add(a.i)}});
+ return parts;
+}
+function boundary(rects){
+ const out=[],insideRaw=(x,y)=>rects.some(r=>x>r[1]+1e-9&&x<r[3]-1e-9&&y>r[2]+1e-9&&y<r[4]-1e-9);
+ const unique=a=>[...new Set(a)].sort((a,b)=>a-b);
+ for(let axis=0;axis<2;axis++){let lines=unique(rects.flatMap(r=>[r[1+axis],r[3+axis]])),cuts=unique(rects.flatMap(r=>[r[2-axis],r[4-axis]]));
+  for(let val of lines){let last=null;for(let i=0;i<cuts.length-1;i++){let lo=cuts[i],hi=cuts[i+1],m=(lo+hi)/2,pt=(a,b)=>axis===0?[a,b]:[b,a],left=insideRaw(...pt(val-1e-5,m)),right=insideRaw(...pt(val+1e-5,m));
+   if(left===right){last=null;continue}let sign=right?1:-1;if(last&&last.sign===sign&&Math.abs(last.hi-lo)<EPS)last.hi=hi;else{last={axis,val,lo,hi,sign};out.push(last)}
+  }}
+ }return out;
+}
+function closestRefs(point,faces){return [0,1].map(axis=>{const hits=faces.filter(f=>f.axis===axis&&point[1-axis]>=f.lo-EPS&&point[1-axis]<=f.hi+EPS).sort((a,b)=>Math.abs(point[axis]-a.val)-Math.abs(point[axis]-b.val));if(!hits.length)return null;const f=hits[0];return {...f,distance:Math.abs(point[axis]-f.val),along:Math.max(0,point[1-axis]-f.lo),foot:axis===0?[f.val,point[1]]:[point[0],f.val]}})}
+function boardFrame(p,dir){const {u,v}=setup(dir),t=p.tile,long=t.o===0?u:v,short=t.o===0?v:u,origin=[t.x-long[0]*L/2-short[0]*W/2,t.y-long[1]*L/2-short[1]*W/2];return {origin,long,short,local:q=>[(q[0]-origin[0])*long[0]+(q[1]-origin[1])*long[1],(q[0]-origin[0])*short[0]+(q[1]-origin[1])*short[1]],corners:[origin,[origin[0]+long[0]*L,origin[1]+long[1]*L],[origin[0]+long[0]*L+short[0]*W,origin[1]+long[1]*L+short[1]*W],[origin[0]+short[0]*W,origin[1]+short[1]*W]]}}
+function anchorFor(p,dir,faces){let f=boardFrame(p,dir),verts=p.full?f.corners:p.polys.flat(),best=null;for(let point of verts){let refs=closestRefs(point,faces),distance=Math.min(...refs.filter(Boolean).map(r=>r.distance));if(!best||distance<best.distance)best={point,refs,distance}}return best}
+function components(parts){const seen=new Set(),zones=[];for(const p of parts){if(seen.has(p.i))continue;let q=[p.i];seen.add(p.i);for(let i=0;i<q.length;i++)for(const j of parts[q[i]].adj)if(!seen.has(j)){seen.add(j);q.push(j)}zones.push(q)}return zones.sort((a,b)=>b.length-a.length)}
+function makeSequence(parts,dir,faces,chosen=null){
+ let zones=components(parts),out=[],starts=[];
+ if(chosen!==null){let idx=zones.findIndex(z=>z.includes(chosen));if(idx>0)zones.unshift(...zones.splice(idx,1))}
+ for(let z=0;z<zones.length;z++){let zone=zones[z],candidates=zone.filter(i=>parts[i].full);if(!candidates.length)candidates=zone;
+  let start=(z===0&&chosen!==null&&zone.includes(chosen))?chosen:candidates.reduce((a,b)=>anchorFor(parts[a],dir,faces).distance<=anchorFor(parts[b],dir,faces).distance?a:b);
+  starts.push(start);let seen=new Set([start]),q=[{i:start,level:0,parent:null}];
+  for(let j=0;j<q.length;j++){let item=q[j],p=parts[item.i];out.push({...item,zone:z+1,number:out.length+1,p});
+   let near=[...p.adj].filter(i=>!seen.has(i)).sort((a,b)=>Number(parts[b].full)-Number(parts[a].full)||a-b);
+   for(let i of near){seen.add(i);q.push({i,level:item.level+1,parent:item.i})}
+  }
+ }
+ return {out,starts,zones};
+}
+function axesFor(dir,dx,dy,p){let vert=isVert(dir),axis=vert?0:1,ratio=Math.round(L/W),period=ratio*H,sign=isReverse(dir)?-1:1,base=phase0[dir][axis]+(axis===0?dx:dy)/1000+(vert?1:-1)*sign*(ratio-.5)*H;return {axis,val:base+Math.round((p[axis]-base)/period)*period,period}}
+
+function cutOutline(polys){
+ const buckets=new Map(),key=p=>p.map(x=>Math.round(x*1e7)).join(','),points=new Map();
+ for(const poly of polys)for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],len=Math.hypot(b[0]-a[0],b[1]-a[1]);if(len<EPS)continue;let ux=(b[0]-a[0])/len,uy=(b[1]-a[1])/len;if(ux<-EPS||Math.abs(ux)<EPS&&uy<0){ux=-ux;uy=-uy}const k=[Math.round(ux*1e6),Math.round(uy*1e6),Math.round((-uy*a[0]+ux*a[1])*1e6)].join(':');let group=buckets.get(k);if(!group)buckets.set(k,group=[]);group.push({a,b,ta:a[0]*ux+a[1]*uy,tb:b[0]*ux+b[1]*uy})}
+ const segments=new Map();
+ for(const edges of buckets.values()){let cuts=edges.flatMap(e=>[[e.ta,e.a],[e.tb,e.b]]).sort((a,b)=>a[0]-b[0]);for(let e of edges){let mid=cuts.filter(v=>v[0]>Math.min(e.ta,e.tb)+EPS&&v[0]<Math.max(e.ta,e.tb)-EPS);if(e.ta>e.tb)mid.reverse();let ps=[e.a,...mid.map(v=>v[1]),e.b];for(let j=0;j<ps.length-1;j++){let a=key(ps[j]),b=key(ps[j+1]);if(a===b||Math.hypot(ps[j][0]-ps[j+1][0],ps[j][1]-ps[j+1][1])<EPS)continue;points.set(a,ps[j]);points.set(b,ps[j+1]);let k=a+'>'+b,rev=b+'>'+a;if(segments.has(rev))segments.delete(rev);else segments.set(k,[a,b])}}}
+ const outgoing=new Map();for(const [a,b] of segments.values()){let arr=outgoing.get(a);if(!arr)outgoing.set(a,arr=[]);arr.push(b)}let loops=[];
+ while(segments.size){let [a,b]=segments.values().next().value,first=a,loop=[points.get(a)],guard=0;while(true){segments.delete(a+'>'+b);if(b===first)break;loop.push(points.get(b));a=b;let next=(outgoing.get(a)||[]).find(x=>segments.has(a+'>'+x));if(!next||++guard>10000)return null;b=next}
+  if(loop.length>=3){let changed=true;while(changed&&loop.length>3){changed=false;for(let i=0;i<loop.length;i++){let a=loop[(i+loop.length-1)%loop.length],b=loop[i],c=loop[(i+1)%loop.length];if(Math.abs((b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]))<1e-10){loop.splice(i,1);changed=true;break}}}loops.push(loop)}
+ }let signed=poly=>poly.reduce((sum,a,i)=>{let b=poly[(i+1)%poly.length];return sum+a[0]*b[1]-a[1]*b[0]},0)/2;return Math.abs(Math.abs(loops.reduce((sum,p)=>sum+signed(p),0))-polys.reduce((sum,p)=>sum+areaPoly(p),0))<1e-7?loops:null;
+}
+
+const $=id=>document.getElementById(id),fmt=(x,d=1)=>Number(x).toLocaleString('lt-LT',{minimumFractionDigits:d,maximumFractionDigits:d}),mm=x=>fmt(x*1000),xy=p=>mm(p[0])+' / '+mm(p[1]);let project=null,projectDoc=null,result=null,parts=[],faces=[],order=[],starts=[],zones=[],step=0,zoom=1,done=new Set(),view={},chosen=null,guide=null;
+function importProject(doc){const p=validateProject(doc);project=p;projectDoc=doc;L=p.boardLengthMM/1000;W=p.boardWidthMM/1000;A=L*W;H=W/Math.SQRT2;gx=p.xx;gy=p.yy;Object.keys(cache).forEach(k=>delete cache[k]);setWall(p.wallMM,p.gapMM);result=calc(p.dir,p.dx,p.dy);parts=buildParts(result);faces=boundary(rawR);if(!parts.length)throw Error('Nėra dengiamų detalių.');zoom=1;done.clear();chosen=null;$('back').href='../grindys/ORIEN_grindu_optimizatorius.html#project='+encodeURIComponent(JSON.stringify(doc));$('empty').hidden=true;$('app').hidden=false;$('csv').disabled=$('print').disabled=false;$('projectTitle').textContent=names[p.dir]+' · X '+p.dx+' mm · Y '+p.dy+' mm · tarpas '+p.gapMM+' mm · '+p.boardLengthMM+' × '+p.boardWidthMM+' mm';rebuild(null)}
+function rebuild(seed){const data=makeSequence(parts,project.dir,faces,seed);order=data.out;starts=data.starts;zones=data.zones;chosen=seed;step=0;$('step').max=order.length;$('total').textContent=order.length;$('zoneCount').textContent=zones.length;$('stats').textContent='Optimizatorius: '+result.n+' lentelių pozicijos · '+result.net+' lentelių su atraižų poromis'+(parts.length!==result.n?' · '+(parts.length-result.n)+' papildomos atskiros pjūvio dalys':'')+'.';refresh()}
+function startGuide(zone){let p=parts[starts[zone-1]],a=anchorFor(p,project.dir,faces),f=boardFrame(p,project.dir);let corners=f.corners,idx=corners.findIndex(q=>Math.hypot(q[0]-a.point[0],q[1]-a.point[1])<EPS);let points;if(idx>=0){let longNeighbor=idx===0?1:idx===1?0:idx===2?3:2,shortNeighbor=idx===0?3:idx===1?2:idx===2?1:0;points=[a.point,corners[longNeighbor],corners[shortNeighbor]]}else points=[a.point,corners[1],corners[3]];return {p,points,refs:points.map(q=>closestRefs(q,faces)),axis:axesFor(project.dir,project.dx,project.dy,a.point),frame:f,full:p.full}}
+function showGuide(){let item=order[step];guide=startGuide(item.zone);let a=guide.points[0],g=guide; $('anchorTitle').textContent='Zona '+item.zone+' · pradžia '+g.p.label+(g.full?' (visa lentelė)':' (pjauta – būtina patikrinti)')+'. P – atskaitos kampas, Q – išilginis, R – skersinis kampas.';$('pointRows').innerHTML=g.points.map((q,i)=>'<tr><td>'+['P','Q','R'][i]+'</td><td>'+mm(q[0])+'</td><td>'+mm(q[1])+'</td></tr>').join('');
+ $('wallRefs').innerHTML=g.refs.map((refs,i)=>'<p><b>'+['P','Q','R'][i]+'</b></p>'+refs.map((r,j)=>r?'<p class="muted">'+(j===0?'X':'Y')+': '+mm(r.distance)+' mm '+(g.points[i][j]>=r.val?(j===0?'į dešinę':'žemyn'):(j===0?'į kairę':'aukštyn'))+' nuo krašto '+(j===0?'X':'Y')+' = '+mm(r.val)+'; ant krašto atidėti '+mm(r.along)+' mm nuo '+(j===0?'Y':'X')+' = '+mm(r.lo)+'.</p>':'<p class="muted">Nėra tiesioginio '+(j===0?'X':'Y')+' krašto.</p>').join('')).join('');
+ $('axisInfo').textContent='Eglutės lygiagrečių ašių šeima: '+(g.axis.axis===0?'X':'Y')+' = '+mm(g.axis.val)+' mm; žingsnis '+mm(g.axis.period)+' mm. P atskaitos linijos X = '+mm(a[0])+'; Y = '+mm(a[1])+' mm.';
+}
+function refresh(){if(!order.length)return;let item=order[step],p=item.p;showGuide();$('step').value=step+1;$('prev').disabled=step===0;$('next').disabled=step===order.length-1;$('nextZone').disabled=!order.some((o,i)=>i>step&&o.zone!==item.zone);$('doneCount').textContent=done.size;$('done').textContent=done.has(p.i)?'Atšaukti žymą':'Pažymėti paklota ✓';$('useStart').disabled=!p.full;$('stepInfo').textContent='#'+item.number+' · '+p.label+' · zona '+item.zone+' · etapas '+(item.level+1)+' · '+(p.full?'visa':'pjauta '+fmt(p.area/A*100)+' %')+(item.parent===null?' · ZONOS PRADŽIA':' · gretima '+parts[item.parent].label);
+ $('steps').innerHTML=order.slice(Math.max(0,step-3),Math.min(order.length,step+12)).map(o=>'<button data-step="'+(o.number-1)+'" class="'+(o.number===step+1?'active':'')+'"><span>'+o.number+'. '+o.p.label+'</span><span>'+(done.has(o.p.i)?'✓ ': '')+(o.p.full?'Visa':'Pjauta')+'</span></button>').join('');
+ cutView(p);draw();try{sessionStorage.setItem('orien-guide-session',JSON.stringify({doc:projectDoc,seed:chosen,step,done:[...done]}))}catch{};
+}
+function moveStep(n){step=Math.max(0,Math.min(order.length-1,Math.round(n)||0));refresh()}
+function cutView(p){const f=boardFrame(p,project.dir),c=$('cutCanvas'),ctx=c.getContext('2d'),pad=60,s=Math.min((c.width-2*pad)/L,(c.height-2*pad)/W),ox=(c.width-L*s)/2,oy=(c.height-W*s)/2,pt=q=>[ox+q[0]*s,oy+q[1]*s];ctx.fillStyle='#faf9f5';ctx.fillRect(0,0,c.width,c.height);ctx.strokeStyle='#7b8179';ctx.lineWidth=2;ctx.strokeRect(ox,oy,L*s,W*s);let vertices=[],m=0;
+ for(const poly of p.outline||p.polys){const loc=poly.map(f.local);ctx.beginPath();loc.forEach((q,i)=>{const a=pt(q);i?ctx.lineTo(...a):ctx.moveTo(...a)});ctx.closePath();ctx.fillStyle=p.full?'#e2c39d':'#ebae75';ctx.fill();ctx.strokeStyle='#9b673b';ctx.stroke();for(const q of loc){let k=vertices.findIndex(z=>Math.hypot(z[0]-q[0],z[1]-q[1])<EPS);if(k<0){k=vertices.length;vertices.push(q);let [x,y]=pt(q);ctx.fillStyle='#253932';ctx.beginPath();ctx.arc(x,y,3,0,Math.PI*2);ctx.fill();ctx.font='16px system-ui';ctx.fillText(String(k+1),x+6,y-5)}}}
+ ctx.fillStyle='#256455';ctx.font='bold 17px system-ui';ctx.fillText('O',ox-20,oy-10);ctx.fillText(mm(L)+' mm',ox+L*s/2-35,oy-15);ctx.fillText(mm(W)+' mm',ox+L*s+8,oy+W*s/2);$('cutTitle').textContent=p.label+' · '+(p.tile.o===0?'A':'B')+' · '+(p.full?'Visa lentelė':fmt(p.area/A*100)+' % lentelės');
+ $('cutCoords').innerHTML=p.full?'<p class="muted">Pjauti nereikia.</p>':!p.outline?'<p class="note warn">Kontūro sujungti nepavyko. Šios detalės pjūvį tikrink plane.</p>':'<table class="table"><thead><tr><th>Taškas</th><th>U, mm</th><th>V, mm</th></tr></thead><tbody>'+vertices.map((q,i)=>'<tr><td>'+(i+1)+'</td><td>'+mm(Math.abs(q[0])<EPS?0:q[0])+'</td><td>'+mm(Math.abs(q[1])<EPS?0:q[1])+'</td></tr>').join('')+'</tbody></table>';
+ $('pairInfo').textContent=p.tile.pair?'Optimizatoriaus pora: L'+p.tile.pair+' (patikrink faktinį pjūvį).':'Optimizatoriaus pora nenumatyta.';
+}
+function polygon(ctx,p,P){ctx.beginPath();p.forEach((q,i)=>{let a=P(q);i?ctx.lineTo(...a):ctx.moveTo(...a)});ctx.closePath()}
+function draw(){if(!project)return;const wrap=$('scroll'),c=$('plan'),base=Math.max(4,Math.min((wrap.clientWidth-48)/X(9.5),(wrap.clientHeight-48)/Y(15.13))),s=Math.max(4,base*zoom),cw=Math.max(wrap.clientWidth,Math.ceil(X(9.5)*s+48)),ch=Math.max(wrap.clientHeight,Math.ceil(Y(15.13)*s+48)),ox=(cw-X(9.5)*s)/2,oy=(ch-Y(15.13)*s)/2,dpr=Math.min(devicePixelRatio||1,2),ctx=c.getContext('2d'),P=q=>[ox+q[0]*s,oy+q[1]*s];c.style.width=cw+'px';c.style.height=ch+'px';if(c.width!==Math.round(cw*dpr)||c.height!==Math.round(ch*dpr)){c.width=Math.round(cw*dpr);c.height=Math.round(ch*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#faf9f5';ctx.fillRect(0,0,cw,ch);view={s,ox,oy};const rect=(r,col)=>{ctx.fillStyle=col;ctx.fillRect(...P([r[0],r[1]]),(r[2]-r[0])*s,(r[3]-r[1])*s)};for(const r of shell)rect(r,'#b8d7e3');for(const r of tileRects)rect(r,'#d7e0e0');const item=order[step],current=item.p.i;
+ for(const o of order){let p=o.p,col=p.i===current?'#256455':done.has(p.i)?'#91bfae':p.full?'#e2c39d':p.area<A*.1?'#c64f3b':'#ebae75';for(const poly of p.polys){polygon(ctx,poly,P);ctx.fillStyle=col;ctx.fill();ctx.save();ctx.clip();ctx.strokeStyle='#978267';ctx.lineWidth=.6;ctx.stroke();ctx.restore()}}
+ for(const r of wallRects)rect(r,'#363d3b');ctx.strokeStyle='#363d3b';ctx.lineWidth=1.5;for(const f of faces){ctx.beginPath();ctx.moveTo(...P(f.axis===0?[f.val,f.lo]:[f.lo,f.val]));ctx.lineTo(...P(f.axis===0?[f.val,f.hi]:[f.hi,f.val]));ctx.stroke()}
+ if($('lines').checked){let g=guide,[a,b,r]=g.points;function line(q,z,color,dash=[6,4]){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(...P(q));ctx.lineTo(...P(z));ctx.stroke();ctx.restore()}
+ line([a[0],0],[a[0],Y(15.13)],'#167fa7');line([0,a[1]],[X(9.5),a[1]],'#167fa7');for(let n=-1;n<=1;n++){let v=g.axis.val+n*g.axis.period;if(g.axis.axis===0)line([v,0],[v,Y(15.13)],'#8b58b2',[7,4]);else line([0,v],[X(9.5),v],'#8b58b2',[7,4])}
+ for(let k=1;k<=2;k++){let q=g.points[k],dx=q[0]-a[0],dy=q[1]-a[1],len=Math.hypot(dx,dy)||1;line([a[0]-dx/len*2,a[1]-dy/len*2],[a[0]+dx/len*2,a[1]+dy/len*2],'#28845d',[3,3])}
+ for(let i=0;i<g.points.length;i++){if(i>0&&zoom<2)continue;for(let ref of g.refs[i].filter(Boolean)){line(g.points[i],ref.foot,'#186a98',[3,2]);let p=P(ref.foot);ctx.fillStyle='#186a98';ctx.fillRect(p[0]-2,p[1]-2,4,4);if(zoom>=2&&ref.distance>.04){let m=P([(g.points[i][0]+ref.foot[0])/2,(g.points[i][1]+ref.foot[1])/2]);ctx.font='10px system-ui';ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillStyle='#fff';ctx.fillRect(m[0]-30,m[1]-13,60,13);ctx.fillStyle='#186a98';ctx.fillText(mm(ref.distance),...m)}}}
+ for(let [i,point] of g.points.entries()){let [x,y]=P(point);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#256455';ctx.stroke();ctx.fillStyle='#256455';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(['P','Q','R'][i],x,y)}
+ }
+ ctx.font='bold 10px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';for(const o of order){let p=o.p;if(p.i!==current&&!$('allLabels').checked&&!(Math.abs(o.number-item.number)<=(zoom>=2?20:5)))continue;if(p.i!==current&&p.area<A*.025)continue;let [x,y]=P(p.center);ctx.fillStyle=p.i===current?'#fff':'#253932';if(p.i!==current){ctx.fillStyle='#ffffffbd';ctx.fillRect(x-13,y-6,26,12);ctx.fillStyle='#253932'}ctx.fillText(String(o.number),x,y)}
+}
+function pointIn(poly,x,y){let hit=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const a=poly[i],b=poly[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])hit=!hit}return hit}
+function focusPart(){let p=order[step].p,wrap=$('scroll');if(zoom<2){zoom=2;draw()}wrap.scrollLeft=view.ox+p.center[0]*view.s-wrap.clientWidth/2;wrap.scrollTop=view.oy+p.center[1]*view.s-wrap.clientHeight/2}
+function downloadCsv(){const rows=[['Eilė','Zona','Etapas','Detalė','Orientacija','Tipas','Plotas mm2','Gretima detalė','Centras X mm','Centras Y mm','Atraižos pora','Pjūvio kontūrai U:V mm']];for(const o of order){let p=o.p,f=boardFrame(p,project.dir);rows.push([o.number,o.zone,o.level+1,p.label,p.tile.o?'B':'A',p.full?'Visa':'Pjauta',Math.round(p.area*1e6),o.parent===null?'':parts[o.parent].label,(p.center[0]*1000).toFixed(1),(p.center[1]*1000).toFixed(1),p.tile.pair?'L'+p.tile.pair:'',(p.outline||[]).map(poly=>poly.map(q=>f.local(q).map(n=>(n*1000).toFixed(1)).join(':')).join(' ')).join(' | ')])}let csv='\uFEFF'+rows.map(row=>row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(';')).join('\r\n'),url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'})),a=document.createElement('a');a.href=url;a.download='orien_montavimo_eiliskumas.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function loadFile(){ $('file').click() } $('load').onclick=$('loadEmpty').onclick=loadFile;$('file').onchange=async()=>{try{let file=$('file').files[0];if(!file)return;if(file.size>1000000)throw Error('Per didelis projekto failas.');importProject(JSON.parse(await file.text()))}catch(e){if(project)alert(e.message);else $('error').textContent=e.message}finally{$('file').value=''}};
+$('prev').onclick=()=>moveStep(step-1);$('next').onclick=()=>moveStep(step+1);$('step').onchange=e=>moveStep(Number(e.target.value)-1);$('done').onclick=()=>{let p=order[step].p;if(done.has(p.i)){done.delete(p.i);refresh()}else{done.add(p.i);let n=order.findIndex((o,i)=>i>step&&!done.has(o.p.i));moveStep(n>=0?n:step)}};$('nextZone').onclick=()=>{let n=order.findIndex((o,i)=>i>step&&o.zone!==order[step].zone);if(n>=0)moveStep(n)};$('steps').onclick=e=>{let b=e.target.closest('button[data-step]');if(b)moveStep(Number(b.dataset.step))};$('useStart').onclick=()=>{if(order[step].p.full)rebuild(order[step].p.i)};$('autoStart').onclick=()=>rebuild(null);
+$('zoomIn').onclick=()=>{zoom=Math.min(5,zoom*1.35);draw()};$('zoomOut').onclick=()=>{zoom=Math.max(.65,zoom/1.35);draw()};$('fit').onclick=()=>{zoom=1;draw()};$('focus').onclick=focusPart;$('allLabels').onchange=$('lines').onchange=draw;$('plan').onclick=e=>{let b=$('plan').getBoundingClientRect(),x=(e.clientX-b.left-view.ox)/view.s,y=(e.clientY-b.top-view.oy)/view.s,o=order.find(o=>o.p.polys.some(p=>pointIn(p,x,y)));if(o)moveStep(o.number-1)};$('csv').onclick=downloadCsv;$('print').onclick=()=>{const z=zoom;zoom=1;draw();window.print();zoom=z;draw()};
+new ResizeObserver(()=>{if(project)draw()}).observe($('scroll'));
+try{if(location.hash.startsWith('#project=')){let doc=JSON.parse(decodeURIComponent(location.hash.slice(9)));importProject(doc);try{if(sessionStorage.getItem('orien-guide-session'))history.replaceState(null,'',location.pathname+location.search)}catch{};}else{let saved=null;try{saved=JSON.parse(sessionStorage.getItem('orien-guide-session')||'null')}catch{};if(saved?.doc){importProject(saved.doc);done=new Set((saved.done||[]).filter(i=>Number.isInteger(i)&&i>=0&&i<parts.length));if(Number.isInteger(saved.seed)&&parts[saved.seed]?.full)rebuild(saved.seed);moveStep(saved.step||0)}}}catch(e){$('error').textContent='Projekto atidaryti nepavyko: '+e.message}
+</script></body></html>
